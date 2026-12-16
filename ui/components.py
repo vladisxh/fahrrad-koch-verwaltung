@@ -1,4 +1,4 @@
-"""Reusable UI components and shared styling constants."""
+"""Reusable UI components and shared dark-theme styling constants."""
 
 from tkinter import ttk
 from typing import Callable, Optional
@@ -7,24 +7,27 @@ import customtkinter as ctk
 
 
 THEME_COLORS: dict[str, str] = {
-    "sidebar_bg": "#0F172A",
+    "sidebar_bg": "#0B1120",
     "sidebar_hover": "#1E293B",
-    "sidebar_active": "#0D9488",
-    "workspace_bg": "#F1F5F9",
-    "card_bg": "#FFFFFF",
-    "card_border": "#E2E8F0",
-    "primary": "#0D9488",
-    "primary_hover": "#0F766E",
-    "secondary": "#475569",
-    "secondary_hover": "#334155",
-    "danger": "#DC2626",
-    "danger_hover": "#B91C1C",
-    "warning": "#D97706",
-    "text_dark": "#0F172A",
-    "text_muted": "#64748B",
-    "row_even": "#FFFFFF",
-    "row_odd": "#F8FAFC",
-    "row_selected": "#CCFBF1",
+    "sidebar_active": "#0F766E",
+    "workspace_bg": "#111827",
+    "card_bg": "#1E293B",
+    "card_border": "#334155",
+    "input_bg": "#0F172A",
+    "primary": "#0F766E",
+    "primary_hover": "#115E59",
+    "secondary": "#334155",
+    "secondary_hover": "#475569",
+    "danger": "#991B1B",
+    "danger_hover": "#7F1D1D",
+    "accent_subtle": "#14B8A6",
+    "text_primary": "#F1F5F9",
+    "text_muted": "#94A3B8",
+    "row_even": "#1E293B",
+    "row_odd": "#263348",
+    "row_selected": "#134E4A",
+    "warning_bg": "#422006",
+    "warning_fg": "#FDE68A",
 }
 
 ORDER_STATUSES: tuple[str, ...] = (
@@ -45,7 +48,7 @@ class MetricCard(ctk.CTkFrame):
         self,
         master: ctk.CTkBaseClass,
         title: str,
-        accent_color: str = THEME_COLORS["primary"],
+        accent_color: str = THEME_COLORS["accent_subtle"],
     ) -> None:
         super().__init__(
             master,
@@ -54,7 +57,7 @@ class MetricCard(ctk.CTkFrame):
             border_width=1,
             corner_radius=12,
         )
-        accent_bar = ctk.CTkFrame(self, height=4, fg_color=accent_color, corner_radius=2)
+        accent_bar = ctk.CTkFrame(self, height=3, fg_color=accent_color, corner_radius=2)
         accent_bar.pack(fill="x", padx=14, pady=(12, 8))
 
         self.title_label = ctk.CTkLabel(
@@ -70,7 +73,7 @@ class MetricCard(ctk.CTkFrame):
             self,
             text="0",
             font=ctk.CTkFont(size=26, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         )
         self.value_label.pack(fill="x", padx=16, pady=(4, 2))
@@ -107,7 +110,9 @@ class SearchBar(ctk.CTkFrame):
             placeholder_text=placeholder,
             height=36,
             corner_radius=8,
+            fg_color=THEME_COLORS["input_bg"],
             border_color=THEME_COLORS["card_border"],
+            text_color=THEME_COLORS["text_primary"],
         )
         self.entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
         self.entry.bind("<KeyRelease>", lambda _event: self._trigger_search())
@@ -165,7 +170,7 @@ class FormField(ctk.CTkFrame):
             self,
             text=label_text,
             font=ctk.CTkFont(size=12, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         )
         label.pack(fill="x", pady=(0, 3))
@@ -175,7 +180,9 @@ class FormField(ctk.CTkFrame):
             placeholder_text=placeholder,
             height=34,
             corner_radius=8,
+            fg_color=THEME_COLORS["input_bg"],
             border_color=THEME_COLORS["card_border"],
+            text_color=THEME_COLORS["text_primary"],
         )
         self.entry.pack(fill="x")
 
@@ -195,7 +202,7 @@ class FormField(ctk.CTkFrame):
 
 
 class DataTable(ctk.CTkFrame):
-    """Styled Treeview table with scrollbar and selection callbacks."""
+    """Styled Treeview table with column sorting, scrollbar, and selection callbacks."""
 
     _style_configured = False
 
@@ -216,6 +223,11 @@ class DataTable(ctk.CTkFrame):
         )
         self.on_select = on_select
         self.on_double_click = on_double_click
+        self.columns = columns
+        self._current_rows: list[tuple[int, tuple, str]] = []
+        self._sort_descending: dict[str, bool] = {}
+        self._active_sort_column: Optional[str] = None
+
         self._configure_style()
 
         column_keys = [column[0] for column in columns]
@@ -229,14 +241,29 @@ class DataTable(ctk.CTkFrame):
         )
 
         for key, heading, width, anchor in columns:
-            self.tree.heading(key, text=heading, anchor=anchor)
+            self.tree.heading(
+                key,
+                text=heading,
+                anchor=anchor,
+                command=lambda col_key=key: self.sort_by_column(col_key),
+            )
             self.tree.column(key, width=width, minwidth=60, anchor=anchor)
 
         self.tree.tag_configure("even", background=THEME_COLORS["row_even"])
         self.tree.tag_configure("odd", background=THEME_COLORS["row_odd"])
-        self.tree.tag_configure("warning", background="#FEF3C7", foreground="#92400E")
+        self.tree.tag_configure(
+            "warning",
+            background=THEME_COLORS["warning_bg"],
+            foreground=THEME_COLORS["warning_fg"],
+        )
 
-        scrollbar = ctk.CTkScrollbar(self, orientation="vertical", command=self.tree.yview)
+        scrollbar = ctk.CTkScrollbar(
+            self,
+            orientation="vertical",
+            command=self.tree.yview,
+            button_color=THEME_COLORS["secondary"],
+            button_hover_color=THEME_COLORS["secondary_hover"],
+        )
         self.tree.configure(yscrollcommand=scrollbar.set)
 
         self.tree.grid(row=0, column=0, sticky="nsew", padx=(8, 0), pady=8)
@@ -251,7 +278,7 @@ class DataTable(ctk.CTkFrame):
 
     @classmethod
     def _configure_style(cls) -> None:
-        """Apply a clean cross-platform Treeview theme once."""
+        """Apply a clean dark Treeview theme once."""
         if cls._style_configured:
             return
         style = ttk.Style()
@@ -259,7 +286,7 @@ class DataTable(ctk.CTkFrame):
         style.configure(
             "Shop.Treeview",
             background=THEME_COLORS["row_even"],
-            foreground=THEME_COLORS["text_dark"],
+            foreground=THEME_COLORS["text_primary"],
             fieldbackground=THEME_COLORS["row_even"],
             rowheight=32,
             borderwidth=0,
@@ -267,27 +294,97 @@ class DataTable(ctk.CTkFrame):
         )
         style.configure(
             "Shop.Treeview.Heading",
-            background="#F8FAFC",
-            foreground=THEME_COLORS["text_dark"],
+            background="#0F172A",
+            foreground="#CBD5E1",
             relief="flat",
             padding=(8, 8),
             font=("Helvetica", 12, "bold"),
         )
         style.map(
+            "Shop.Treeview.Heading",
+            background=[("active", "#1E293B")],
+        )
+        style.map(
             "Shop.Treeview",
             background=[("selected", THEME_COLORS["row_selected"])],
-            foreground=[("selected", THEME_COLORS["text_dark"])],
+            foreground=[("selected", "#FFFFFF")],
         )
         cls._style_configured = True
 
     def set_rows(self, rows: list[tuple[int, tuple, str]]) -> None:
-        """Populate the table with rows of (record_id, values_tuple, row_tag)."""
+        """Store rows and render them, preserving any active sort order."""
+        self._current_rows = list(rows)
+        if self._active_sort_column is not None:
+            reverse = self._sort_descending.get(self._active_sort_column, False)
+            self._apply_sort(self._active_sort_column, reverse)
+        else:
+            self._render_rows(self._current_rows)
+
+    def sort_by_column(self, column_key: str) -> None:
+        """Sort table rows ascending or descending when a column header is clicked."""
+        if self._active_sort_column == column_key:
+            reverse = not self._sort_descending.get(column_key, False)
+        else:
+            reverse = False
+
+        self._active_sort_column = column_key
+        self._sort_descending[column_key] = reverse
+        self._apply_sort(column_key, reverse)
+
+    def _apply_sort(self, column_key: str, reverse: bool) -> None:
+        """Sort stored rows by column index and update header arrows."""
+        column_keys = [column[0] for column in self.columns]
+        if column_key not in column_keys:
+            return
+        column_index = column_keys.index(column_key)
+
+        sorted_rows = sorted(
+            self._current_rows,
+            key=lambda row: self._build_sort_key(row[1][column_index]),
+            reverse=reverse,
+        )
+        self._update_heading_arrows(column_key, reverse)
+        self._render_rows(sorted_rows)
+
+    def _update_heading_arrows(self, active_key: str, reverse: bool) -> None:
+        """Display a subtle sort indicator on the active column heading."""
+        arrow = " ▼" if reverse else " ▲"
+        for key, heading, _width, _anchor in self.columns:
+            label = f"{heading}{arrow}" if key == active_key else heading
+            self.tree.heading(key, text=label)
+
+    @staticmethod
+    def _build_sort_key(raw_value: object) -> tuple[int, float | str]:
+        """Convert numbers, prices, and stock strings into numeric keys when possible."""
+        text = str(raw_value).strip()
+        cleaned = (
+            text.replace("€", "")
+            .replace("EUR", "")
+            .replace("Stk.", "")
+            .strip()
+            .replace(".", "")
+            .replace(",", ".")
+        )
+        try:
+            return (0, float(cleaned))
+        except ValueError:
+            return (1, text.lower())
+
+    def _render_rows(self, rows: list[tuple[int, tuple, str]]) -> None:
+        """Clear and repopulate Treeview items."""
         for item_id in self.tree.get_children():
             self.tree.delete(item_id)
 
         for index, (record_id, values, custom_tag) in enumerate(rows):
             tag = custom_tag if custom_tag else ("even" if index % 2 == 0 else "odd")
             self.tree.insert("", "end", iid=str(record_id), values=values, tags=(tag,))
+
+    def select_row(self, record_id: int) -> None:
+        """Programmatically select a row by its record ID if present."""
+        item_key = str(record_id)
+        if self.tree.exists(item_key):
+            self.tree.selection_set(item_key)
+            self.tree.focus(item_key)
 
     def get_selected_id(self) -> Optional[int]:
         """Return the integer ID of the currently selected row, if any."""

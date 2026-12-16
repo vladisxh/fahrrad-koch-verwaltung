@@ -3,7 +3,7 @@
 ## Projektbeschreibung
 Diese Desktop-Anwendung wurde zur digitalen Verwaltung von **Kunden**, **Artikeln** und **Bestellungen** für die **Fahrrad Koch GmbH** entwickelt. Alle Daten werden dauerhaft in einer lokalen **SQLite-Datenbank** (`fahrrad_koch.db`) mit Primär- und Fremdschlüsseln gespeichert. Beim ersten Start wird automatisch eine realistische Testdatenbasis (Kunden, Fahrräder, Zubehör und Beispielbestellungen) angelegt, sofern die Datenbank noch leer ist.
 
-Der Quellcode ist vollständig in **Python** nach objektorientierten Prinzipien (Klassen, Objekte, Attribute, Methoden) sowie mit englischen Bezeichnern und Kommentaren strukturiert. Die grafische Benutzeroberfläche ist bewusst übersichtlich und selbsterklärend auf **Deutsch** gestaltet.
+Der Quellcode ist vollständig in **Python** nach objektorientierten Prinzipien (Klassen, Objekte, Attribute, Methoden) sowie mit englischen Bezeichnern und Kommentaren strukturiert. Die grafische Benutzeroberfläche nutzt ein schlichtes, einheitliches **Dark-Design** und ist selbsterklärend auf **Deutsch** gestaltet. Alle Tabellen lassen sich per Klick auf die Spaltenüberschriften sortieren.
 
 ---
 
@@ -28,7 +28,7 @@ Der Quellcode ist vollständig in **Python** nach objektorientierten Prinzipien 
 
 ### 4. Bestellverwaltung
 - Bestellungen erstellen, anzeigen, suchen, bearbeiten und löschen
-- Zuordnung eines Kunden sowie beliebig vieler Artikel mit unterschiedlichen Bestellmengen
+- Zuordnung eines Kunden sowie beliebig vieler Artikel mit unterschiedlichen Bestellmengen (inkl. direkter `+1` / `-1` Mengenanpassung im Bestelleditor)
 - Automatische Berechnung der Zwischensummen und des Gesamtpreises (live im Editor und in der Datenbank)
 - **Automatische Lagerbestandsprüfung und -aktualisierung**: Beim Anlegen, Ändern, Stornieren oder Löschen einer Bestellung wird der Artikelbestand automatisch geprüft und angepasst
 
@@ -65,8 +65,8 @@ SchulProjekt/
 
 ### Schritt 1: Repository klonen oder herunterladen
 ```bash
-git clone <URL-DES-REPOSITORIES>
-cd SchulProjekt
+git clone https://github.com/vladisxh/fahrrad-koch-verwaltung.git
+cd fahrrad-koch-verwaltung
 ```
 
 ### Schritt 2: Virtuelle Umgebung erstellen (empfohlen)

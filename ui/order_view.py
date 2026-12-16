@@ -61,8 +61,8 @@ class OrderEditorDialog(ctk.CTkToplevel):
             else "Neue Bestellung erstellen"
         )
         self.title(title)
-        self.geometry("780x640")
-        self.minsize(700, 560)
+        self.geometry("860x660")
+        self.minsize(780, 560)
         self.configure(fg_color=THEME_COLORS["workspace_bg"])
         self.transient(master.winfo_toplevel())
         self.grab_set()
@@ -91,10 +91,29 @@ class OrderEditorDialog(ctk.CTkToplevel):
             row=0, column=1, sticky="w", padx=14, pady=(12, 2)
         )
 
-        self.order_number_entry = ctk.CTkEntry(meta_card, height=34, corner_radius=8)
+        entry_style = {
+            "height": 34,
+            "corner_radius": 8,
+            "fg_color": THEME_COLORS["input_bg"],
+            "border_color": THEME_COLORS["card_border"],
+            "text_color": THEME_COLORS["text_primary"],
+        }
+        combo_style = {
+            "height": 34,
+            "fg_color": THEME_COLORS["input_bg"],
+            "border_color": THEME_COLORS["card_border"],
+            "button_color": THEME_COLORS["secondary"],
+            "button_hover_color": THEME_COLORS["secondary_hover"],
+            "dropdown_fg_color": THEME_COLORS["card_bg"],
+            "dropdown_hover_color": THEME_COLORS["sidebar_hover"],
+            "dropdown_text_color": THEME_COLORS["text_primary"],
+            "text_color": THEME_COLORS["text_primary"],
+        }
+
+        self.order_number_entry = ctk.CTkEntry(meta_card, **entry_style)
         self.order_number_entry.grid(row=1, column=0, sticky="ew", padx=14, pady=(0, 10))
 
-        self.order_date_entry = ctk.CTkEntry(meta_card, height=34, corner_radius=8)
+        self.order_date_entry = ctk.CTkEntry(meta_card, **entry_style)
         self.order_date_entry.grid(row=1, column=1, sticky="ew", padx=14, pady=(0, 10))
 
         # Row 2: Customer + status
@@ -110,7 +129,7 @@ class OrderEditorDialog(ctk.CTkToplevel):
             meta_card,
             values=customer_labels if customer_labels else ["Keine Kunden vorhanden"],
             state="readonly",
-            height=34,
+            **combo_style,
         )
         self.customer_combo.grid(row=3, column=0, sticky="ew", padx=14, pady=(0, 14))
 
@@ -118,7 +137,7 @@ class OrderEditorDialog(ctk.CTkToplevel):
             meta_card,
             values=list(ORDER_STATUSES),
             state="readonly",
-            height=34,
+            **combo_style,
         )
         self.status_combo.grid(row=3, column=1, sticky="ew", padx=14, pady=(0, 14))
 
@@ -151,7 +170,7 @@ class OrderEditorDialog(ctk.CTkToplevel):
             picker_card,
             text="Artikel zur Bestellung hinzufügen",
             font=ctk.CTkFont(size=13, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         ).pack(fill="x", padx=14, pady=(10, 6))
 
@@ -163,7 +182,7 @@ class OrderEditorDialog(ctk.CTkToplevel):
             picker_row,
             values=article_labels if article_labels else ["Keine Artikel vorhanden"],
             state="readonly",
-            height=34,
+            **combo_style,
         )
         self.article_combo.pack(side="left", fill="x", expand=True, padx=(0, 8))
         if article_labels:
@@ -172,7 +191,7 @@ class OrderEditorDialog(ctk.CTkToplevel):
         ctk.CTkLabel(picker_row, text="Menge:", font=ctk.CTkFont(size=12, weight="bold")).pack(
             side="left", padx=(4, 6)
         )
-        self.quantity_entry = ctk.CTkEntry(picker_row, width=70, height=34)
+        self.quantity_entry = ctk.CTkEntry(picker_row, width=70, **entry_style)
         self.quantity_entry.insert(0, "1")
         self.quantity_entry.pack(side="left", padx=(0, 8))
 
@@ -201,13 +220,36 @@ class OrderEditorDialog(ctk.CTkToplevel):
         )
         self.cart_table.pack(fill="both", expand=True, padx=20, pady=(0, 12))
 
-        # Bottom footer: remove item + total + save/cancel
+        # Bottom footer: quantity +/- buttons, remove item, total, save/cancel
         footer = ctk.CTkFrame(self, fg_color="transparent")
         footer.pack(fill="x", padx=20, pady=(0, 18))
 
+        minus_button = ctk.CTkButton(
+            footer,
+            text="-1",
+            width=44,
+            height=36,
+            fg_color=THEME_COLORS["secondary"],
+            hover_color=THEME_COLORS["secondary_hover"],
+            command=lambda: self._change_selected_item_quantity(-1),
+        )
+        minus_button.pack(side="left", padx=(0, 4))
+
+        plus_button = ctk.CTkButton(
+            footer,
+            text="+1",
+            width=44,
+            height=36,
+            fg_color=THEME_COLORS["secondary"],
+            hover_color=THEME_COLORS["secondary_hover"],
+            command=lambda: self._change_selected_item_quantity(1),
+        )
+        plus_button.pack(side="left", padx=(0, 8))
+
         remove_item_button = ctk.CTkButton(
             footer,
-            text="Ausgewählte Position entfernen",
+            text="Position entfernen",
+            width=140,
             height=36,
             fg_color=THEME_COLORS["danger"],
             hover_color=THEME_COLORS["danger_hover"],
@@ -219,7 +261,7 @@ class OrderEditorDialog(ctk.CTkToplevel):
             footer,
             text="Gesamtpreis: 0,00 €",
             font=ctk.CTkFont(size=18, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
         )
         self.total_label.pack(side="left", padx=20)
 
@@ -287,6 +329,35 @@ class OrderEditorDialog(ctk.CTkToplevel):
         self.quantity_entry.delete(0, "end")
         self.quantity_entry.insert(0, "1")
         self._refresh_cart_table()
+
+    def _change_selected_item_quantity(self, delta: int) -> None:
+        """Increase or decrease the quantity of the selected cart item by delta."""
+        selected_article_id = self.cart_table.get_selected_id()
+        if selected_article_id is None or selected_article_id not in self.cart_items:
+            messagebox.showinfo(
+                "Hinweis", "Bitte wählen Sie zuerst eine Position in der Tabelle aus.", parent=self
+            )
+            return
+
+        item = self.cart_items[selected_article_id]
+        new_quantity = item.quantity + delta
+        if new_quantity < 1:
+            del self.cart_items[selected_article_id]
+            self._refresh_cart_table()
+            return
+
+        max_stock = self.available_stock.get(selected_article_id, item.quantity)
+        if self.status_combo.get() != CANCELLED_STATUS and new_quantity > max_stock:
+            messagebox.showwarning(
+                "Lagerbestand nicht ausreichend",
+                f"Für '{item.article_name}' sind maximal {max_stock} Stück verfügbar.",
+                parent=self,
+            )
+            return
+
+        item.quantity = new_quantity
+        self._refresh_cart_table()
+        self.cart_table.select_row(selected_article_id)
 
     def _remove_selected_item(self) -> None:
         """Remove the currently selected article from the cart."""
@@ -402,7 +473,7 @@ class OrderView(ctk.CTkFrame):
             header,
             text="Bestellverwaltung",
             font=ctk.CTkFont(size=24, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         ).pack(side="left")
 
@@ -458,7 +529,7 @@ class OrderView(ctk.CTkFrame):
             detail_card,
             text="Bestelldetails",
             font=ctk.CTkFont(size=16, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         )
         self.detail_title.pack(fill="x", padx=18, pady=(16, 4))
@@ -488,7 +559,7 @@ class OrderView(ctk.CTkFrame):
             detail_card,
             text="Gesamtpreis: -",
             font=ctk.CTkFont(size=16, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="e",
         )
         self.detail_total.pack(fill="x", padx=18, pady=(0, 12))

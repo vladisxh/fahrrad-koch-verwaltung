@@ -32,7 +32,7 @@ class ArticleView(ctk.CTkFrame):
             header,
             text="Artikelverwaltung",
             font=ctk.CTkFont(size=24, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         ).pack(side="left")
 
@@ -86,7 +86,7 @@ class ArticleView(ctk.CTkFrame):
             form_card,
             text="Neuen Artikel anlegen",
             font=ctk.CTkFont(size=16, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         )
         self.form_title.pack(fill="x", padx=18, pady=(16, 10))
@@ -104,7 +104,7 @@ class ArticleView(ctk.CTkFrame):
             fields_container,
             text="Artikelbeschreibung",
             font=ctk.CTkFont(size=12, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         ).pack(fill="x", pady=(0, 3))
 
@@ -113,7 +113,9 @@ class ArticleView(ctk.CTkFrame):
             height=80,
             corner_radius=8,
             border_width=1,
+            fg_color=THEME_COLORS["input_bg"],
             border_color=THEME_COLORS["card_border"],
+            text_color=THEME_COLORS["text_primary"],
         )
         self.description_box.pack(fill="x", pady=(0, 8))
 

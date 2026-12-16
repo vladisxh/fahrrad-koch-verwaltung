@@ -21,7 +21,7 @@ class DashboardView(ctk.CTkFrame):
             header,
             text="Übersicht",
             font=ctk.CTkFont(size=24, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         ).pack(fill="x")
 
@@ -39,16 +39,16 @@ class DashboardView(ctk.CTkFrame):
         for column_index in range(4):
             cards_row.grid_columnconfigure(column_index, weight=1, uniform="kpi")
 
-        self.customers_card = MetricCard(cards_row, "Kunden", "#0D9488")
+        self.customers_card = MetricCard(cards_row, "Kunden", THEME_COLORS["accent_subtle"])
         self.customers_card.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
 
-        self.articles_card = MetricCard(cards_row, "Artikel im Sortiment", "#2563EB")
+        self.articles_card = MetricCard(cards_row, "Artikel im Sortiment", THEME_COLORS["accent_subtle"])
         self.articles_card.grid(row=0, column=1, sticky="nsew", padx=8)
 
-        self.orders_card = MetricCard(cards_row, "Bestellungen", "#7C3AED")
+        self.orders_card = MetricCard(cards_row, "Bestellungen", THEME_COLORS["accent_subtle"])
         self.orders_card.grid(row=0, column=2, sticky="nsew", padx=8)
 
-        self.revenue_card = MetricCard(cards_row, "Gesamtumsatz", "#059669")
+        self.revenue_card = MetricCard(cards_row, "Gesamtumsatz", THEME_COLORS["accent_subtle"])
         self.revenue_card.grid(row=0, column=3, sticky="nsew", padx=(8, 0))
 
         # Bottom split section: low-stock alerts + recent orders
@@ -71,7 +71,7 @@ class DashboardView(ctk.CTkFrame):
             low_stock_panel,
             text="Warnung: Niedriger Lagerbestand (<= 5 Stück)",
             font=ctk.CTkFont(size=15, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         ).pack(fill="x", padx=16, pady=(14, 8))
 
@@ -99,7 +99,7 @@ class DashboardView(ctk.CTkFrame):
             recent_orders_panel,
             text="Aktuelle Bestellungen",
             font=ctk.CTkFont(size=15, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         ).pack(fill="x", padx=16, pady=(14, 8))
 

@@ -32,7 +32,7 @@ class CustomerView(ctk.CTkFrame):
             header,
             text="Kundenverwaltung",
             font=ctk.CTkFont(size=24, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         ).pack(side="left")
 
@@ -86,7 +86,7 @@ class CustomerView(ctk.CTkFrame):
             form_card,
             text="Neuen Kunden anlegen",
             font=ctk.CTkFont(size=16, weight="bold"),
-            text_color=THEME_COLORS["text_dark"],
+            text_color=THEME_COLORS["text_primary"],
             anchor="w",
         )
         self.form_title.pack(fill="x", padx=18, pady=(16, 10))

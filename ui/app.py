@@ -17,7 +17,7 @@ class BicycleShopApp(ctk.CTk):
         super().__init__()
         self.db = db
 
-        ctk.set_appearance_mode("light")
+        ctk.set_appearance_mode("dark")
         self.title("Fahrrad Koch GmbH – Kunden-, Artikel- und Bestellverwaltung")
         self.geometry("1240x760")
         self.minsize(1020, 660)

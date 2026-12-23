@@ -1,4 +1,4 @@
-"""Reusable UI components and shared dark-theme styling constants."""
+"""Reusable UI components and shared Black/Gray/Orange dark-theme constants."""
 
 from tkinter import ttk
 from typing import Callable, Optional
@@ -7,27 +7,28 @@ import customtkinter as ctk
 
 
 THEME_COLORS: dict[str, str] = {
-    "sidebar_bg": "#0B1120",
-    "sidebar_hover": "#1E293B",
-    "sidebar_active": "#0F766E",
-    "workspace_bg": "#111827",
-    "card_bg": "#1E293B",
-    "card_border": "#334155",
-    "input_bg": "#0F172A",
-    "primary": "#0F766E",
-    "primary_hover": "#115E59",
-    "secondary": "#334155",
-    "secondary_hover": "#475569",
+    "sidebar_bg": "#0D0D0F",
+    "sidebar_hover": "#1C1C21",
+    "sidebar_active": "#EA580C",
+    "workspace_bg": "#141417",
+    "card_bg": "#1D1D21",
+    "card_border": "#2E2E34",
+    "input_bg": "#121215",
+    "primary": "#EA580C",
+    "primary_hover": "#C2410C",
+    "secondary": "#2A2A30",
+    "secondary_hover": "#3A3A42",
     "danger": "#991B1B",
     "danger_hover": "#7F1D1D",
-    "accent_subtle": "#14B8A6",
-    "text_primary": "#F1F5F9",
-    "text_muted": "#94A3B8",
-    "row_even": "#1E293B",
-    "row_odd": "#263348",
-    "row_selected": "#134E4A",
-    "warning_bg": "#422006",
-    "warning_fg": "#FDE68A",
+    "accent_subtle": "#F97316",
+    "text_primary": "#F5F5F7",
+    "text_muted": "#9CA3AF",
+    "placeholder": "#6B7280",
+    "row_even": "#1D1D21",
+    "row_odd": "#232328",
+    "row_selected": "#9A3412",
+    "warning_bg": "#2B190B",
+    "warning_fg": "#FDBA74",
 }
 
 ORDER_STATUSES: tuple[str, ...] = (
@@ -55,10 +56,10 @@ class MetricCard(ctk.CTkFrame):
             fg_color=THEME_COLORS["card_bg"],
             border_color=THEME_COLORS["card_border"],
             border_width=1,
-            corner_radius=12,
+            corner_radius=10,
         )
-        accent_bar = ctk.CTkFrame(self, height=3, fg_color=accent_color, corner_radius=2)
-        accent_bar.pack(fill="x", padx=14, pady=(12, 8))
+        accent_bar = ctk.CTkFrame(self, height=2, fg_color=accent_color, corner_radius=2)
+        accent_bar.pack(fill="x", padx=16, pady=(12, 10))
 
         self.title_label = ctk.CTkLabel(
             self,
@@ -113,6 +114,7 @@ class SearchBar(ctk.CTkFrame):
             fg_color=THEME_COLORS["input_bg"],
             border_color=THEME_COLORS["card_border"],
             text_color=THEME_COLORS["text_primary"],
+            placeholder_text_color=THEME_COLORS["placeholder"],
         )
         self.entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
         self.entry.bind("<KeyRelease>", lambda _event: self._trigger_search())
@@ -126,6 +128,7 @@ class SearchBar(ctk.CTkFrame):
             corner_radius=8,
             fg_color=THEME_COLORS["primary"],
             hover_color=THEME_COLORS["primary_hover"],
+            text_color="#FFFFFF",
             command=self._trigger_search,
         )
         search_button.pack(side="left", padx=(0, 6))
@@ -138,6 +141,7 @@ class SearchBar(ctk.CTkFrame):
             corner_radius=8,
             fg_color=THEME_COLORS["secondary"],
             hover_color=THEME_COLORS["secondary_hover"],
+            text_color=THEME_COLORS["text_primary"],
             command=self.reset,
         )
         reset_button.pack(side="left")
@@ -170,7 +174,7 @@ class FormField(ctk.CTkFrame):
             self,
             text=label_text,
             font=ctk.CTkFont(size=12, weight="bold"),
-            text_color=THEME_COLORS["text_primary"],
+            text_color=THEME_COLORS["text_muted"],
             anchor="w",
         )
         label.pack(fill="x", pady=(0, 3))
@@ -183,6 +187,7 @@ class FormField(ctk.CTkFrame):
             fg_color=THEME_COLORS["input_bg"],
             border_color=THEME_COLORS["card_border"],
             text_color=THEME_COLORS["text_primary"],
+            placeholder_text_color=THEME_COLORS["placeholder"],
         )
         self.entry.pack(fill="x")
 
@@ -278,7 +283,7 @@ class DataTable(ctk.CTkFrame):
 
     @classmethod
     def _configure_style(cls) -> None:
-        """Apply a clean dark Treeview theme once."""
+        """Apply a clean Black/Gray/Orange Treeview theme once."""
         if cls._style_configured:
             return
         style = ttk.Style()
@@ -288,21 +293,30 @@ class DataTable(ctk.CTkFrame):
             background=THEME_COLORS["row_even"],
             foreground=THEME_COLORS["text_primary"],
             fieldbackground=THEME_COLORS["row_even"],
+            bordercolor=THEME_COLORS["card_bg"],
+            lightcolor=THEME_COLORS["card_bg"],
+            darkcolor=THEME_COLORS["card_bg"],
             rowheight=32,
             borderwidth=0,
+            relief="flat",
             font=("Helvetica", 12),
         )
         style.configure(
             "Shop.Treeview.Heading",
-            background="#0F172A",
-            foreground="#CBD5E1",
+            background="#121215",
+            foreground="#D1D5DB",
+            bordercolor=THEME_COLORS["card_border"],
+            lightcolor="#121215",
+            darkcolor="#121215",
             relief="flat",
+            borderwidth=0,
             padding=(8, 8),
             font=("Helvetica", 12, "bold"),
         )
         style.map(
             "Shop.Treeview.Heading",
-            background=[("active", "#1E293B")],
+            background=[("active", "#26262C")],
+            foreground=[("active", THEME_COLORS["accent_subtle"])],
         )
         style.map(
             "Shop.Treeview",

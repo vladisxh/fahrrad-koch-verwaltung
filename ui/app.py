@@ -60,9 +60,16 @@ class BicycleShopApp(ctk.CTk):
             brand_frame,
             text="GmbH • Warenwirtschaft",
             font=ctk.CTkFont(size=12),
-            text_color="#94A3B8",
+            text_color=THEME_COLORS["text_muted"],
             anchor="w",
-        ).pack(fill="x", pady=(2, 0))
+        ).pack(fill="x", pady=(2, 10))
+
+        ctk.CTkFrame(
+            brand_frame,
+            height=2,
+            fg_color=THEME_COLORS["accent_subtle"],
+            corner_radius=1,
+        ).pack(fill="x")
 
         nav_items = (
             ("dashboard", "Übersicht"),
@@ -80,7 +87,7 @@ class BicycleShopApp(ctk.CTk):
                 font=ctk.CTkFont(size=14, weight="bold"),
                 fg_color="transparent",
                 hover_color=THEME_COLORS["sidebar_hover"],
-                text_color="#E2E8F0",
+                text_color=THEME_COLORS["text_primary"],
                 command=lambda key=view_key: self.show_view(key),
             )
             button.pack(fill="x", padx=14, pady=4)
@@ -90,7 +97,7 @@ class BicycleShopApp(ctk.CTk):
             sidebar,
             text="SQLite • Python GUI",
             font=ctk.CTkFont(size=11),
-            text_color="#64748B",
+            text_color=THEME_COLORS["placeholder"],
         )
         footer_label.pack(side="bottom", pady=16)
 
